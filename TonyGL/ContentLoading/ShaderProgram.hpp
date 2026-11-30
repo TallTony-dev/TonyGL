@@ -6,7 +6,7 @@ class ShaderProgram {
 public:
 	ShaderProgram(std::string fragName, std::string vertName);
 	~ShaderProgram();
-
+	const unsigned int GetProgram();
 	void UseProgram();
 	static void StopUsingProgram();
 private:

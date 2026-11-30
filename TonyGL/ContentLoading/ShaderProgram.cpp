@@ -12,16 +12,20 @@ ShaderProgram::ShaderProgram(std::string fragName, std::string vertName) {
 
 	int  success;
 	char infoLog[512];
-	glGetShaderiv(program, GL_COMPILE_STATUS, &success);
+	glGetProgramiv(program, GL_LINK_STATUS, &success);
 	if (!success)
 	{
-		glGetShaderInfoLog(program, 512, NULL, infoLog);
+		glGetProgramInfoLog(program, 512, NULL, infoLog);
 		std::cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << std::endl;
 	}
 }
 
 ShaderProgram::~ShaderProgram() {
 	glDeleteProgram(program);
+}
+
+const unsigned int ShaderProgram::GetProgram() {
+	return program;
 }
 
 void ShaderProgram::UseProgram() {

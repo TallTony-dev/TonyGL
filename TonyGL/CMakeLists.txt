@@ -29,9 +29,18 @@ include("${glad_SOURCE_DIR}/cmake/GladConfig.cmake")
 
 glad_add_library(glad_gl_core_43 REPRODUCIBLE API gl:core=4.3)
 
+
+FetchContent_Declare(
+    glm
+    GIT_REPOSITORY https://github.com/g-truc/glm
+    GIT_TAG 1.0.3
+)
+FetchContent_MakeAvailable(glm)
+
+add_subdirectory(Rendering)
 add_subdirectory(ContentLoading)
 add_executable(TonyGL "TonyGL.cpp" "TonyGL.h")
-target_link_libraries(TonyGL PRIVATE glfw glad_gl_core_43 contentloading)
+target_link_libraries(TonyGL PRIVATE glfw glad_gl_core_43 glm::glm contentloading rendering)
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET TonyGL PROPERTY CXX_STANDARD 20)
@@ -40,9 +49,14 @@ endif()
 # TODO: Add tests and install targets if needed.
 
 #part LLM: custom target to copy resources to output
-add_custom_target(copy_assets ALL
-    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+add_custom_target(copy_assets
+    COMMAND ${CMAKE_COMMAND} -E remove_directory
+        "$<TARGET_FILE_DIR:TonyGL>/Resources"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/Resources"
         "$<TARGET_FILE_DIR:TonyGL>/Resources"
     COMMENT "Copying Resources to output directory..."
+    VERBATIM
 )
+
+add_dependencies(TonyGL copy_assets)
