@@ -1,12 +1,14 @@
 #include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <glm/mat4x4.hpp>
+#pragma once
 
 class Camera {
 public:
 	glm::mat4 GetViewMatrix();
 	glm::mat4 GetProjMatrix();
 	glm::vec3 GetForwardVector();
+	glm::vec3 GetRightwardsVector();
 	glm::vec3 GetUpwardVector();
 	void AdjustPosition(glm::vec3 pos);
 	void AdjustRotation(glm::quat quaternion);

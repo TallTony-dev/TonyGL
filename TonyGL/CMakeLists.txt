@@ -39,7 +39,7 @@ FetchContent_MakeAvailable(glm)
 
 add_subdirectory(Rendering)
 add_subdirectory(ContentLoading)
-add_executable(TonyGL "TonyGL.cpp" "TonyGL.h")
+add_executable(TonyGL "TonyGL.cpp")
 target_link_libraries(TonyGL PRIVATE glfw glad_gl_core_43 glm::glm contentloading rendering)
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)

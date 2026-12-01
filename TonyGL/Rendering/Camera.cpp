@@ -2,17 +2,20 @@
 #include <glm/ext/matrix_transform.hpp>
 
 glm::mat4 Camera::GetViewMatrix() {
-	return glm::translate(glm::mat4(1.0f), -position) * glm::mat4_cast(rotation);
+	return glm::mat4_cast(glm::conjugate(rotation)) * glm::translate(glm::mat4(1.0f), -position);
 }
 
 glm::mat4 Camera::GetProjMatrix() {
 	return glm::perspective(glm::pi<float>() * 0.25f, 4.0f / 3.0f, 0.1f, 100.f);
 }
 glm::vec3 Camera::GetForwardVector() {
-	return rotation * glm::vec3(0.0f, 0.0f, -1.0f);
+	return glm::normalize(rotation * glm::vec3(0.0f, 0.0f, -1.0f));
+}
+glm::vec3 Camera::GetRightwardsVector() {
+	return glm::normalize(rotation * glm::vec3(1.0f, 0.0f, 0.0f));
 }
 glm::vec3 Camera::GetUpwardVector() {
-	return rotation * glm::vec3(0.0f, 1.0f, 0.0f);
+	return glm::normalize(/*rotation * */glm::vec3(0.0f, 1.0f, 0.0f));
 }
 
 void Camera::AdjustPosition(glm::vec3 pos) {
@@ -20,5 +23,5 @@ void Camera::AdjustPosition(glm::vec3 pos) {
 }
 
 void Camera::AdjustRotation(glm::quat quaternion) {
-	rotation *= quaternion;
+	rotation = glm::normalize(quaternion * rotation);
 }

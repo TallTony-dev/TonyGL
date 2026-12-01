@@ -1,5 +1,8 @@
-﻿#include "TonyGL.h"
+﻿#include <iostream>
+#include <glad/gl.h>
+#include <GLFW/glfw3.h>
 #include "LoadContent.h"
+#include "Rendering/TerrainMesh.hpp"
 #include "Rendering/Camera.hpp"
 #include "ContentLoading/ShaderProgram.hpp"
 #include <filesystem>
@@ -11,24 +14,17 @@
 
 using namespace std;
 
-// https://learnopengl.com/Getting-started/Hello-Triangle
-float vertices[] = {
-	 0.5f,  0.5f, -1.0f,  // top right
-	 0.5f, -0.5f, -1.0f,  // bottom right
-	-0.5f, -0.5f, -1.0f,  // bottom left
-	-0.5f,  0.5f, -1.0f   // top left 
-};
-unsigned int indices[] = {  // note that we start from 0!
-	0, 1, 3,   // first triangle
-	1, 2, 3    // second triangle
-};
+double mouseX;
+double mouseY;
+double mouseDeltaX;
+double mouseDeltaY;
 
 void HandleInput(GLFWwindow* window, Camera& camera, float deltaTime)
 {
 	if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
 		glfwSetWindowShouldClose(window, true);
 
-	float cameraSpeed = deltaTime;
+	float cameraSpeed = deltaTime * 8;
 	auto cameraFront = glm::normalize(camera.GetForwardVector());
 
 	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
@@ -39,6 +35,14 @@ void HandleInput(GLFWwindow* window, Camera& camera, float deltaTime)
 		camera.AdjustPosition(-glm::normalize(glm::cross(cameraFront, camera.GetUpwardVector())) * cameraSpeed);
 	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
 		camera.AdjustPosition(glm::normalize(glm::cross(cameraFront, camera.GetUpwardVector())) * cameraSpeed);
+	if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
+		camera.AdjustPosition(cameraSpeed * camera.GetUpwardVector());
+	if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
+		camera.AdjustPosition(-cameraSpeed * camera.GetUpwardVector());
+	//if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS) {
+		camera.AdjustRotation(glm::angleAxis(glm::radians(-(float)mouseDeltaX / 10.0f), camera.GetUpwardVector()));
+		camera.AdjustRotation(glm::angleAxis(glm::radians(-(float)mouseDeltaY / 10.0f), camera.GetRightwardsVector()));
+	//}
 }
 
 int main()
@@ -54,7 +58,7 @@ int main()
 		glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
 		glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 		glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-		window = glfwCreateWindow(640, 480, "I wanna relearn opengl", NULL, NULL);
+		window = glfwCreateWindow(960, 540, "I wanna relearn opengl", NULL, NULL);
 		if (!window) {
 			throw std::runtime_error("Window creation failed");
 		}
@@ -65,6 +69,8 @@ int main()
 			throw std::runtime_error("GLAD init failed");
 		}
 
+		//hide mouse
+		glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
 		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE); //wireframe mode
 
@@ -72,34 +78,10 @@ int main()
 
 		ShaderProgram shader("FragShader.frag", "VertShader.vert");
 		shader.UseProgram();
-
-
-		unsigned int VBO;
-		glGenBuffers(1, &VBO);
-
-		unsigned int VAO;
-		glGenVertexArrays(1, &VAO);
-		
-		unsigned int EBO;
-		glGenBuffers(1, &EBO);
-
-		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-		glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
-
-
-		glBindVertexArray(VAO);
-
-		glBindBuffer(GL_ARRAY_BUFFER, VBO);
-		glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
-		glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-		glEnableVertexAttribArray(0);
-
-		glBindVertexArray(VAO);
-
-
 		int viewProjLoc = glGetUniformLocation(shader.GetProgram(), "viewProj");
 		int modelLoc = glGetUniformLocation(shader.GetProgram(), "model");
+
+		TerrainMesh mesh(1500, 1500, 0.1f);
 
 		float prevTime = glfwGetTime();
 		while (!glfwWindowShouldClose(window))
@@ -107,20 +89,22 @@ int main()
 			float deltaTime = glfwGetTime() - prevTime;
 			prevTime = glfwGetTime();
 
+			double prevMouseX = mouseX;
+			double prevMouseY = mouseY;
+			glfwGetCursorPos(window, &mouseX, &mouseY);
+			mouseDeltaX = mouseX - prevMouseX;
+			mouseDeltaY = mouseY - prevMouseY;
+
 			HandleInput(window, camera, deltaTime);
 
 			glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 			glClear(GL_COLOR_BUFFER_BIT);
 			glUniformMatrix4fv(viewProjLoc, 1, GL_FALSE, glm::value_ptr(camera.GetProjMatrix() * camera.GetViewMatrix()));
 
-
-			// draw our first triangle
+			//ex setting model mat
 			glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(glm::translate(glm::mat4(1.0f), -glm::vec3(0, 0, 0))));
 
-			glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-			glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-			// glBindVertexArray(0); // no need to unbind it every time 
-
+			mesh.Draw();
 
 			glfwSwapBuffers(window);
 			glfwPollEvents();

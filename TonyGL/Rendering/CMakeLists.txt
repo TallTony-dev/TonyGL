@@ -1,5 +1,6 @@
 add_library(rendering
     Camera.cpp
+    TerrainMesh.cpp
 )
 
 target_include_directories(rendering
