@@ -5,6 +5,7 @@
 
 class Camera {
 public:
+	Camera();
 	glm::mat4 GetViewMatrix();
 	glm::mat4 GetProjMatrix();
 	glm::vec3 GetForwardVector();

@@ -24,7 +24,7 @@ void HandleInput(GLFWwindow* window, Camera& camera, float deltaTime)
 	if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
 		glfwSetWindowShouldClose(window, true);
 
-	float cameraSpeed = deltaTime * 8;
+	float cameraSpeed = deltaTime * 100;
 	auto cameraFront = glm::normalize(camera.GetForwardVector());
 
 	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
@@ -72,16 +72,22 @@ int main()
 		//hide mouse
 		glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
-		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE); //wireframe mode
+		//glPolygonMode(GL_FRONT_AND_BACK, GL_LINE); //wireframe mode
+
+		glEnable(GL_DEPTH_TEST);
+
+		glDepthFunc(GL_LESS);
 
 		Camera camera{};
+		camera.AdjustPosition(glm::vec3(0, 100, 0));
+		camera.AdjustRotation(glm::angleAxis(glm::radians(180.0f), camera.GetUpwardVector()));
 
 		ShaderProgram shader("FragShader.frag", "VertShader.vert");
 		shader.UseProgram();
 		int viewProjLoc = glGetUniformLocation(shader.GetProgram(), "viewProj");
 		int modelLoc = glGetUniformLocation(shader.GetProgram(), "model");
 
-		TerrainMesh mesh(1500, 1500, 0.1f);
+		TerrainMesh mesh(800, 800, 2.0f);
 
 		float prevTime = glfwGetTime();
 		while (!glfwWindowShouldClose(window))
@@ -97,8 +103,9 @@ int main()
 
 			HandleInput(window, camera, deltaTime);
 
+			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 			glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
-			glClear(GL_COLOR_BUFFER_BIT);
+
 			glUniformMatrix4fv(viewProjLoc, 1, GL_FALSE, glm::value_ptr(camera.GetProjMatrix() * camera.GetViewMatrix()));
 
 			//ex setting model mat

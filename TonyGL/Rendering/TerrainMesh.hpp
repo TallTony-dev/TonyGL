@@ -1,4 +1,5 @@
 #include "IDrawable.hpp"
+#include "../ContentLoading/Texture2D.hpp"
 
 class TerrainMesh : public IDrawable {
 public:
@@ -14,4 +15,5 @@ private:
 	unsigned int vbo;
 	unsigned int ebo;
 	unsigned int vao; //should probably not be in this class but fine
+	Texture2D grassTexture;
 };

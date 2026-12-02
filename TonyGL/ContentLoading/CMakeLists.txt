@@ -2,6 +2,7 @@ add_library(contentloading
     Shader.cpp
     ShaderProgram.cpp
     LoadContent.cpp
+    Texture2D.cpp
 )
 
 target_include_directories(contentloading
