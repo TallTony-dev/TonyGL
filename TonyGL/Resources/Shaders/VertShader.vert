@@ -5,13 +5,17 @@ layout (location = 2) in vec2 aTexCoord;
 
 out vec3 Color;
 out vec2 TexCoord;
+out vec3 Pos;
 
-uniform mat4 viewProj;
-uniform mat4 model;
+layout (std140, binding = 0) uniform CameraBlock {
+    mat4 viewProj;
+} CameraData;
+//uniform mat4 model;
 
 void main()
 {
-    gl_Position = viewProj * model * vec4(aPos, 1.0);
+    gl_Position = CameraData.viewProj * vec4(aPos, 1.0); //model * vec4(aPos, 1.0);
     Color = aColor;
     TexCoord = aTexCoord;
+    Pos = aPos;
 }

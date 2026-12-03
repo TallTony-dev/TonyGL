@@ -35,3 +35,7 @@ void ShaderProgram::UseProgram() {
 void ShaderProgram::StopUsingProgram() {
 	glUseProgram(0);
 }
+
+void ShaderProgram::SetUniform1i(std::string uniformName, int val) {
+	glUniform1i(glGetUniformLocation(program, uniformName.c_str()), val);
+}

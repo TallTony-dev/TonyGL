@@ -8,8 +8,14 @@ TerrainMesh::TerrainMesh(int rows, int cols, float spacing)
 	rows(rows),
 	cols(cols),
 	heightVals(new float[rows * cols]),
-	grassTexture("grass.png") 
+	grassTexture("grass.png"),
+	snowTexture("snow.jpg"),
+	terrainShader("TerrainShader.frag", "VertShader.vert")
 {
+	terrainShader.UseProgram();
+	terrainShader.SetUniform1i("grassTexture", 0);
+	terrainShader.SetUniform1i("snowTexture", 1);
+	terrainShader.StopUsingProgram();
 
 	float freqMult = 0.2f;
 	for (int x = 0; x < rows; x++) {
@@ -21,7 +27,7 @@ TerrainMesh::TerrainMesh(int rows, int cols, float spacing)
 
 	glGenBuffers(1, &vbo);
 	glGenBuffers(1, &ebo);
-	glGenVertexArrays(1, &vao); // TODO: move VAO out of here probably
+	glGenVertexArrays(1, &vao); // TODO: move VAO out of here maybe?
 
 	RegenerateBuffers();
 }
@@ -66,7 +72,7 @@ void TerrainMesh::RegenerateBuffers() {
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
 	glBufferData(GL_ELEMENT_ARRAY_BUFFER, (rows - 1) * (cols - 1) * 6 * sizeof(unsigned int), indices, GL_STATIC_DRAW);
 
-	//LLM: use proper stride here
+	//LLM: use proper stride here (forgot to 8 * sizeof(float))
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
 	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
@@ -89,12 +95,16 @@ TerrainMesh::~TerrainMesh() {
 }
 
 void TerrainMesh::Draw() {
+	terrainShader.UseProgram();
 	glBindVertexArray(vao);
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
 
-	grassTexture.SetActive();
+	grassTexture.SetActive(GL_TEXTURE0);
+	snowTexture.SetActive(GL_TEXTURE1);
 	glDrawElements(GL_TRIANGLES, (rows - 1) * (cols - 1) * 6, GL_UNSIGNED_INT, 0);
+	Texture2D::UnsetTexture(GL_TEXTURE0);
+	Texture2D::UnsetTexture(GL_TEXTURE1);
 
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 	glBindVertexArray(0);
+	ShaderProgram::StopUsingProgram();
 }

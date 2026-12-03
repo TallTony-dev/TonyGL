@@ -58,7 +58,7 @@ int main()
 		glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
 		glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 		glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-		window = glfwCreateWindow(960, 540, "I wanna relearn opengl", NULL, NULL);
+		window = glfwCreateWindow(1440, 810, "I wanna relearn opengl", NULL, NULL);
 		if (!window) {
 			throw std::runtime_error("Window creation failed");
 		}
@@ -75,23 +75,34 @@ int main()
 		//glPolygonMode(GL_FRONT_AND_BACK, GL_LINE); //wireframe mode
 
 		glEnable(GL_DEPTH_TEST);
-
 		glDepthFunc(GL_LESS);
 
 		Camera camera{};
 		camera.AdjustPosition(glm::vec3(0, 100, 0));
 		camera.AdjustRotation(glm::angleAxis(glm::radians(180.0f), camera.GetUpwardVector()));
 
-		ShaderProgram shader("FragShader.frag", "VertShader.vert");
-		shader.UseProgram();
-		int viewProjLoc = glGetUniformLocation(shader.GetProgram(), "viewProj");
-		int modelLoc = glGetUniformLocation(shader.GetProgram(), "model");
+		//ShaderProgram shader("FragShader.frag", "VertShader.vert");
+		//shader.UseProgram();
+
+		//kinda llm by proxy of google: use a ubo to share viewproj across shader programs 
+		unsigned int uboCamera;
+		glGenBuffers(1, &uboCamera);
+		glBindBuffer(GL_UNIFORM_BUFFER, uboCamera);
+
+		glBufferData(GL_UNIFORM_BUFFER, sizeof(glm::mat4), nullptr, GL_DYNAMIC_DRAW);
+		glBindBuffer(GL_UNIFORM_BUFFER, 0);
+
+		glBindBufferBase(GL_UNIFORM_BUFFER, 0, uboCamera);
+
+		//int modelLoc = glGetUniformLocation(shader.GetProgram(), "model");
+		//glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(glm::translate(glm::mat4(1.0f), -glm::vec3(0, 0, 0))));
 
 		TerrainMesh mesh(800, 800, 2.0f);
 
 		float prevTime = glfwGetTime();
 		while (!glfwWindowShouldClose(window))
 		{
+			// update stuff
 			float deltaTime = glfwGetTime() - prevTime;
 			prevTime = glfwGetTime();
 
@@ -106,22 +117,22 @@ int main()
 			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 			glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 
-			glUniformMatrix4fv(viewProjLoc, 1, GL_FALSE, glm::value_ptr(camera.GetProjMatrix() * camera.GetViewMatrix()));
+			glBindBuffer(GL_UNIFORM_BUFFER, uboCamera);
+			glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(glm::mat4), glm::value_ptr(camera.GetProjMatrix() * camera.GetViewMatrix()));
+			glBindBuffer(GL_UNIFORM_BUFFER, 0);
 
-			//ex setting model mat
-			glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(glm::translate(glm::mat4(1.0f), -glm::vec3(0, 0, 0))));
+			// draw stuff
 
 			mesh.Draw();
+
 
 			glfwSwapBuffers(window);
 			glfwPollEvents();
 		}
 
+		glDeleteBuffers(1, &uboCamera);
 
-		cout << "Hello CMake." << endl;
-
-
-
+		cout << "Hello CMake." << endl; //hi lol
 	}
 	catch (const std::exception& e)
 	{
