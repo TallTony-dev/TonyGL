@@ -2,7 +2,7 @@
 #include "MeshHelper.hpp"
 
 Water::Water(int width, int height):
-	waterTexture("white.jpg"),
+	waterTexture("water.jpg"),
 	waterShader("WaterShader.frag", "WaterShader.vert"),
 	meshWidth(width),
 	meshHeight(height)

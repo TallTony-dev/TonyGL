@@ -112,7 +112,7 @@ int main()
 		//int modelLoc = glGetUniformLocation(shader.GetProgram(), "model");
 		//glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(glm::translate(glm::mat4(1.0f), -glm::vec3(0, 0, 0))));
 
-		TerrainMesh mesh(800, 800, 2.0f);
+		TerrainMesh mesh(400, 400, 4.0f);
 		Water water(200, 200);
 
 		float prevTime = glfwGetTime();
@@ -150,8 +150,8 @@ int main()
 			glfwPollEvents();
 		}
 
-		glDeleteBuffers(2, &cameraDataUbo);
-
+		glDeleteBuffers(1, &cameraDataUbo);
+		glDeleteBuffers(1, &otherDataUbo);
 		cout << "Hello CMake." << endl; //hi lol
 	}
 	catch (const std::exception& e)
@@ -164,5 +164,7 @@ int main()
 		cerr << "Error: " << e.what() << endl;
 		return -1;
 	}
+	glfwDestroyWindow(window);
+	glfwTerminate();
 	return 0;
 }
