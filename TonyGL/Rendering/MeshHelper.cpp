@@ -1,0 +1,59 @@
+#include "MeshHelper.hpp"
+#include <functional>
+#include <glad/gl.h>
+
+void MeshHelper::GenerateMesh(int rows, int cols, float spacing, unsigned int& vao, unsigned int& ebo, unsigned int& vbo, std::function<float(float, float)> heightTrans) {
+	int vertexLength = 8;
+	float* vertices = new float[rows * cols * vertexLength];
+
+	for (int x = 0; x < rows; x++) {
+		for (int y = 0; y < cols; y++) {
+			int num = x * cols + y;
+			vertices[num * vertexLength] = x * spacing;
+			vertices[num * vertexLength + 1] = heightTrans(x * spacing, y * spacing);
+			vertices[num * vertexLength + 2] = y * spacing;
+			vertices[num * vertexLength + 3] = 1.0f; //r
+			vertices[num * vertexLength + 4] = 1.0f;//(x % 15) / 15.0f; //g
+			vertices[num * vertexLength + 5] = 1.0f; //b
+			vertices[num * vertexLength + 6] = x / 20.0f; //texx
+			vertices[num * vertexLength + 7] = y / 20.0f; //texy
+		}
+	}
+
+	unsigned int* indices = new unsigned int[(rows - 1) * (cols - 1) * 6];
+
+	for (int x = 0; x < rows - 1; x++) {
+		for (int y = 0; y < cols - 1; y++) {
+			int vertex = x * cols + y;
+			int vertexOffset = (x * (cols - 1) + y) * 6;
+			indices[vertexOffset] = vertex; //topleft
+			indices[vertexOffset + 1] = vertex + 1; //topright
+			indices[vertexOffset + 2] = vertex + 1 + cols; //bottomright
+			indices[vertexOffset + 3] = vertex; //topleft
+			indices[vertexOffset + 4] = vertex + 1 + cols; //bottomright
+			indices[vertexOffset + 5] = vertex + cols; //bottomleft
+		}
+	}
+
+	glBindBuffer(GL_ARRAY_BUFFER, vbo);
+	glBufferData(GL_ARRAY_BUFFER, rows * cols * vertexLength * sizeof(float), vertices, GL_STATIC_DRAW);
+
+	glBindVertexArray(vao);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, (rows - 1) * (cols - 1) * 6 * sizeof(unsigned int), indices, GL_STATIC_DRAW);
+
+	//LLM: use proper stride here (forgot to 8 * sizeof(float))
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+	glEnableVertexAttribArray(0);
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+	glEnableVertexAttribArray(1);
+	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+	glEnableVertexAttribArray(2);
+
+	delete[] vertices;
+	delete[] indices;
+	//unbind things
+	glBindVertexArray(0);
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+}

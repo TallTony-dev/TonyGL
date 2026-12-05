@@ -3,6 +3,8 @@
 #include "../ContentLoading/Texture2D.hpp"
 #include "../ContentLoading/ShaderProgram.hpp"
 
+constexpr float perlinFreqMult = 0.2f;
+
 class TerrainMesh : public IDrawable {
 public:
 	TerrainMesh(int rows, int cols, float spacing);
@@ -13,7 +15,6 @@ private:
 	float spacing;
 	int rows;
 	int cols;
-	float *heightVals;
 	unsigned int vbo;
 	unsigned int ebo;
 	unsigned int vao; //should probably not be in this class but fine

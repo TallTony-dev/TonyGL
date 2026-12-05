@@ -5,6 +5,7 @@
 #include "Rendering/TerrainMesh.hpp"
 #include "Rendering/Camera.hpp"
 #include "ContentLoading/ShaderProgram.hpp"
+#include "Rendering/Water.hpp"
 #include <filesystem>
 #include <fstream>
 #include <string>
@@ -45,6 +46,11 @@ void HandleInput(GLFWwindow* window, Camera& camera, float deltaTime)
 	//}
 }
 
+//TEMP:
+typedef struct otherShaderData {
+	float time;
+} OtherShaderData;
+
 int main()
 {
 	if (!glfwInit()) {
@@ -77,6 +83,9 @@ int main()
 		glEnable(GL_DEPTH_TEST);
 		glDepthFunc(GL_LESS);
 
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
 		Camera camera{};
 		camera.AdjustPosition(glm::vec3(0, 100, 0));
 		camera.AdjustRotation(glm::angleAxis(glm::radians(180.0f), camera.GetUpwardVector()));
@@ -85,19 +94,26 @@ int main()
 		//shader.UseProgram();
 
 		//kinda llm by proxy of google: use a ubo to share viewproj across shader programs 
-		unsigned int uboCamera;
-		glGenBuffers(1, &uboCamera);
-		glBindBuffer(GL_UNIFORM_BUFFER, uboCamera);
-
+		unsigned int cameraDataUbo;
+		glGenBuffers(1, &cameraDataUbo);
+		glBindBuffer(GL_UNIFORM_BUFFER, cameraDataUbo);
 		glBufferData(GL_UNIFORM_BUFFER, sizeof(glm::mat4), nullptr, GL_DYNAMIC_DRAW);
+
+		unsigned int otherDataUbo;
+		glGenBuffers(1, &otherDataUbo);
+		glBindBuffer(GL_UNIFORM_BUFFER, otherDataUbo);
+		glBufferData(GL_UNIFORM_BUFFER, sizeof(OtherShaderData), nullptr, GL_DYNAMIC_DRAW);
+
 		glBindBuffer(GL_UNIFORM_BUFFER, 0);
 
-		glBindBufferBase(GL_UNIFORM_BUFFER, 0, uboCamera);
+		glBindBufferBase(GL_UNIFORM_BUFFER, 0, cameraDataUbo);
+		glBindBufferBase(GL_UNIFORM_BUFFER, 1, otherDataUbo);
 
 		//int modelLoc = glGetUniformLocation(shader.GetProgram(), "model");
 		//glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(glm::translate(glm::mat4(1.0f), -glm::vec3(0, 0, 0))));
 
 		TerrainMesh mesh(800, 800, 2.0f);
+		Water water(200, 200);
 
 		float prevTime = glfwGetTime();
 		while (!glfwWindowShouldClose(window))
@@ -117,20 +133,24 @@ int main()
 			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 			glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 
-			glBindBuffer(GL_UNIFORM_BUFFER, uboCamera);
+			OtherShaderData data = { .time = prevTime };
+
+			glBindBuffer(GL_UNIFORM_BUFFER, cameraDataUbo);
 			glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(glm::mat4), glm::value_ptr(camera.GetProjMatrix() * camera.GetViewMatrix()));
+			glBindBuffer(GL_UNIFORM_BUFFER, otherDataUbo);
+			glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(OtherShaderData), &data);
 			glBindBuffer(GL_UNIFORM_BUFFER, 0);
 
 			// draw stuff
 
 			mesh.Draw();
-
+			water.Draw();
 
 			glfwSwapBuffers(window);
 			glfwPollEvents();
 		}
 
-		glDeleteBuffers(1, &uboCamera);
+		glDeleteBuffers(2, &cameraDataUbo);
 
 		cout << "Hello CMake." << endl; //hi lol
 	}

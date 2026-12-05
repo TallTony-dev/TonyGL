@@ -1,6 +1,8 @@
 add_library(rendering
     Camera.cpp
     TerrainMesh.cpp
+    Water.cpp
+    MeshHelper.cpp
 )
 
 target_include_directories(rendering

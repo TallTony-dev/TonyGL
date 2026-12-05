@@ -1,7 +1,7 @@
 #version 430 core
 
-#define BLENDTRESH 4
-#define SNOWHEIGHT 1.5
+#define BLENDTHRESH 4
+#define SNOWHEIGHT 30
 
 in vec3 Color;
 in vec2 TexCoord;
@@ -14,11 +14,11 @@ uniform sampler2D snowTexture;
 
 void main()
 {
-    if (Pos.y > BLENDTRESH + SNOWHEIGHT) {
+    if (Pos.y > BLENDTHRESH + SNOWHEIGHT) {
         FragColor = texture(snowTexture, TexCoord) * vec4(Color, 1.0);
     }
-    else if (Pos.y > -BLENDTRESH + SNOWHEIGHT) {
-        float mixVal = (Pos.y + BLENDTRESH - SNOWHEIGHT) / (2 * BLENDTRESH);
+    else if (Pos.y >= -BLENDTHRESH + SNOWHEIGHT) {
+        float mixVal = (Pos.y + BLENDTHRESH - SNOWHEIGHT) / (2 * BLENDTHRESH);
         FragColor = mix(texture(grassTexture, TexCoord), texture(snowTexture, TexCoord), mixVal) * vec4(Color, 1.0);
     }
     else {

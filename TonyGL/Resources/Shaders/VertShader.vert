@@ -10,6 +10,11 @@ out vec3 Pos;
 layout (std140, binding = 0) uniform CameraBlock {
     mat4 viewProj;
 } CameraData;
+
+layout (std140, binding = 1) uniform OtherInfo {
+    float time;
+} Info;
+
 //uniform mat4 model;
 
 void main()
