@@ -2,6 +2,7 @@
 in vec3 Color;
 in vec2 TexCoord;
 in vec3 Pos;
+in vec3 Normal;
 
 out vec4 FragColor;
 

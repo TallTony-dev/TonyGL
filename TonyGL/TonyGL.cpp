@@ -12,6 +12,7 @@
 #include <chrono>
 #include <thread>
 #include <glm/gtc/type_ptr.hpp>
+#include <cstddef>
 
 using namespace std;
 
@@ -46,10 +47,15 @@ void HandleInput(GLFWwindow* window, Camera& camera, float deltaTime)
 	//}
 }
 
-//TEMP:
-typedef struct otherShaderData {
+//TEMP
+//LLM: align struct properly for std140 layout
+struct alignas(16) OtherShaderData {
 	float time;
-} OtherShaderData;
+	float padding[3];
+	glm::vec4 sunlight;
+};
+static_assert(offsetof(OtherShaderData, sunlight) == 16);
+static_assert(sizeof(OtherShaderData) == 32);
 
 int main()
 {
@@ -133,7 +139,10 @@ int main()
 			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 			glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 
-			OtherShaderData data = { .time = prevTime };
+			OtherShaderData data{};
+			data.time = prevTime;
+			glm::vec3 sunlight = glm::normalize(glm::vec3(0, sin(prevTime), cos(prevTime)));
+			data.sunlight = glm::vec4(sunlight, 0.0f);
 
 			glBindBuffer(GL_UNIFORM_BUFFER, cameraDataUbo);
 			glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(glm::mat4), glm::value_ptr(camera.GetProjMatrix() * camera.GetViewMatrix()));
