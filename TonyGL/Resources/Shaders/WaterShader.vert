@@ -19,9 +19,21 @@ layout (std140, binding = 1) uniform OtherInfo {
 
 //uniform mat4 model;
 
+float rand(vec2 co) {
+    return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
 void main()
 {
     float heightMod = sin(aPos.x / 4.0 + aPos.z / 7.0 + aPos.z / 2.0 + aPos.x / 3.0 + Info.time) + cos(aPos.x / 10.0 - aPos.z / 14.0 - Info.time);
+    
+    // adapted from https://thebookofshaders.com/11
+    vec2 i = floor(aPos.xz + heightMod / 4);
+    float f = fract(aPos.x + aPos.z + heightMod / 4);
+    float random = mix(rand(i), rand(i + 1.0), smoothstep(0.,1.,f));
+
+    heightMod += random * 3;
+
     vec3 pos = aPos + vec3(0,heightMod,0);
     gl_Position = CameraData.viewProj * vec4(pos, 1.0);
     HeightMod = vec3(heightMod);

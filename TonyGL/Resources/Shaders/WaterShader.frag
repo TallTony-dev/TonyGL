@@ -31,7 +31,7 @@ void main()
     vec3 dx = dFdx(Pos);
     vec3 dy = dFdy(Pos);
     vec3 normal = normalize(cross(dx, dy));
-    float light = max(pow(max(dot(normal, -Info.sunlight), 0.0), 2f), 0.0);
+    float light = pow(max(dot(normal, -Info.sunlight), 0.0), 2f) / 2;
     light = min(light + 0.3, 1);
     col.rgb *= light;
 
