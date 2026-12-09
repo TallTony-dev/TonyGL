@@ -27,6 +27,8 @@ Texture2D::Texture2D(std::string fileName) {
         std::cerr << "Failed to load texture" << std::endl;
     }
     stbi_image_free(data);
+    glBindTexture(GL_TEXTURE_2D, 0);
+
 }
 
 Texture2D::~Texture2D() {

@@ -137,11 +137,11 @@ int main()
 			HandleInput(window, camera, deltaTime);
 
 			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-			glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+			glClearColor(0.2f, 0.3f, 0.5f, 1.0f);
 
 			OtherShaderData data{};
 			data.time = prevTime;
-			glm::vec3 sunlight = glm::normalize(glm::vec3(0, sin(prevTime), cos(prevTime)));
+			glm::vec3 sunlight = glm::normalize(glm::vec3(0, sin(prevTime / 4), cos(prevTime / 4)));
 			data.sunlight = glm::vec4(sunlight, 0.0f);
 
 			glBindBuffer(GL_UNIFORM_BUFFER, cameraDataUbo);
